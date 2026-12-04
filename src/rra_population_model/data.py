@@ -206,9 +206,7 @@ class RRAPopulationData:
         gdf = gpd.read_parquet(path)
         return gdf
 
-    def list_admin_levels(
-        self, iso3: str, year: str | int
-    ) -> list[int]:
+    def list_admin_levels(self, iso3: str, year: str | int) -> list[int]:
         """List all available administrative levels for a country and year."""
         shapefile_dir = self.get_shapefile_dir(iso3, year)
         admin_levels = [
@@ -326,7 +324,7 @@ class PopulationModelData:
             # Some iso3 codes have underscores (e.g. GBR subnats)
             *iso3_parts, year = path.stem.split("_")
             iso3 = "_".join(iso3_parts)
-            quarter = '1'
+            quarter = "1"
             census_data.append((iso3, year, quarter))
         return census_data
 
@@ -368,7 +366,8 @@ class PopulationModelData:
         year: str,
     ) -> Path:
         if not source.startswith("worldpop"):
-            raise ValueError("Expecting WorldPop")
+            msg = "Expecting WorldPop"
+            raise ValueError(msg)
         return self.comparison / source / year / f"{iso3}_constrained_CN.tif"
 
     def load_comparison_data(
@@ -905,7 +904,10 @@ class PopulationModelData:
         # reads just its own extent instead of being padded up to the full window
         # (rt.load_raster reads boundless, which would otherwise inflate every small
         # admin to block size and blow up dense blocks).
-        path = self.raked_census_path(iso3, time_point, census_time_point, model_spec) / f"{shape_id}.tif"
+        path = (
+            self.raked_census_path(iso3, time_point, census_time_point, model_spec)
+            / f"{shape_id}.tif"
+        )
         if bounds is not None:
             with rasterio.open(path) as f:
                 fb = f.bounds
@@ -933,15 +935,9 @@ class PopulationModelData:
         resolution = model_spec.resolution
         version = model_spec.model_version
         root = self.raked_census_root(resolution, version)
-        task_admins.to_parquet(
-            root / "task_admins.parquet"
-        )
-        census_weights.to_parquet(
-            root / "weights.parquet"
-        )
-        census_tasks.to_parquet(
-            root / "tasks.parquet"
-        )
+        task_admins.to_parquet(root / "task_admins.parquet")
+        census_weights.to_parquet(root / "weights.parquet")
+        census_tasks.to_parquet(root / "tasks.parquet")
 
     def load_census_raking_inputs(
         self,
@@ -987,9 +983,7 @@ class PopulationModelData:
         resolution = model_spec.resolution
         version = model_spec.model_version
         root = self.raked_census_root(resolution, version)
-        census_tasks = pd.read_parquet(
-            root / "tasks.parquet"
-        )
+        census_tasks = pd.read_parquet(root / "tasks.parquet")
         return census_tasks
 
     def census_rf_prior_path(
@@ -1092,7 +1086,8 @@ class PopulationModelData:
         root = self.raking_factors_root(model_spec.resolution, model_spec.model_version)
         if stage is not None:
             if stage not in ("initial", "final"):
-                raise ValueError(f"Invalid raking factor stage: {stage}")
+                msg = f"Invalid raking factor stage: {stage}"
+                raise ValueError(msg)
             root = root / stage
         return root / f"{time_point}.parquet"
 
@@ -1103,9 +1098,7 @@ class PopulationModelData:
         if stage is not None:
             root = root / stage
         return [
-            p.stem
-            for p in root.iterdir()
-            if p.is_file() and p.suffix == ".parquet"
+            p.stem for p in root.iterdir() if p.is_file() and p.suffix == ".parquet"
         ]
 
     def save_raking_factors(
@@ -1223,11 +1216,21 @@ class PopulationModelData:
         path = self.gbd_raked_prediction_path(block_key, time_point, model_spec)
         return rt.load_raster(path, subset_bounds)
 
-    def compiled_predictions_root(self, resolution: str, version: str, measure: str = "") -> Path:
-        return self.model_version_root(resolution, version) / "compiled_predictions" / measure
+    def compiled_predictions_root(
+        self, resolution: str, version: str, measure: str = ""
+    ) -> Path:
+        return (
+            self.model_version_root(resolution, version)
+            / "compiled_predictions"
+            / measure
+        )
 
     def compiled_prediction_path(
-        self, group_key: str, time_point: str, model_spec: "ModelSpecification", measure: str = ""
+        self,
+        group_key: str,
+        time_point: str,
+        model_spec: "ModelSpecification",
+        measure: str = "",
     ) -> Path:
         resolution = model_spec.resolution
         version = model_spec.model_version
@@ -1253,7 +1256,9 @@ class PopulationModelData:
     ) -> list[str]:
         return [
             p.name
-            for p in self.compiled_predictions_root(resolution, version, measure).iterdir()
+            for p in self.compiled_predictions_root(
+                resolution, version, measure
+            ).iterdir()
             if p.is_dir()
         ]
 
@@ -1262,7 +1267,10 @@ class PopulationModelData:
     ) -> list[str]:
         return [
             p.name.replace(".tif", "")
-            for p in (self.compiled_predictions_root(resolution, version, measure) / time_point).glob("*.tif")
+            for p in (
+                self.compiled_predictions_root(resolution, version, measure)
+                / time_point
+            ).glob("*.tif")
         ]
 
     def save_compiled_prediction(

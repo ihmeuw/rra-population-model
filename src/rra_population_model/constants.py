@@ -72,17 +72,6 @@ BUILT_VERSIONS = {
             # "nonresidential_volume",
         ],
     ),
-    # "microsoft_v7_1": BuiltVersion(
-    #     provider="microsoft",
-    #     version="v7_1",
-    #     time_points=[
-    #         f"{y}q{q}" for y, q in itertools.product(range(2020, 2026), range(1, 5))
-    #     ][1:-2],
-    #     measures=[
-    #         "density",
-    #         "height",
-    #     ],
-    # ),
     "microsoft_v8": BuiltVersion(
         provider="microsoft",
         version="v8",
@@ -94,22 +83,6 @@ BUILT_VERSIONS = {
             "height",
         ],
     ),
-    # "microsoft_v7_1_d": BuiltVersion(
-    #     provider="microsoft",
-    #     version="v7_1_d",
-    #     time_points=[
-    #         f"{y}q{q}" for y, q in itertools.product(range(2020, 2025), range(1, 5))
-    #     ][1:-2],
-    #     measures=["density"],
-    # ),
-    # "microsoft_v7_1_h": BuiltVersion(
-    #     provider="microsoft",
-    #     version="v7_1_h",
-    #     time_points=[
-    #         f"{y}q{q}" for y, q in itertools.product(range(2020, 2025), range(1, 5))
-    #     ][1:-2],
-    #     measures=["height"],
-    # ),
     # Open Building Map. A single-epoch version: `get_processing_strategy` sees
     # a time point that is both first and last, so it fills every other time
     # point by symlink - which is exactly the static-snapshot layout OBM needs,
@@ -337,9 +310,11 @@ ALL_TIME_POINTS = sorted(
     | {f"{y}q1" for y in range(1975, 2027)}
 )
 
+MODELING_START_YEAR = 2020
 MODELING_TIME_POINTS = [
-    tp for tp in BUILT_VERSION_TIME_POINTS
-    if int(tp.split("q")[0]) >= 2020
+    tp
+    for tp in BUILT_VERSION_TIME_POINTS
+    if int(tp.split("q")[0]) >= MODELING_START_YEAR
 ]
 
 

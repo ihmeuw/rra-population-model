@@ -1454,6 +1454,48 @@ class PopulationModelData:
         root = self.open_building_map_covariates / f"{resolution}m"
         return sorted(p.name for p in root.iterdir() if p.is_dir())
 
+    @property
+    def open_building_map_stats(self) -> Path:
+        """Per-pixel OBM building statistics.
+
+        Written by rra-population-covariates (`pcrun process open_building_map_stats`).
+        """
+        return self.population_covariates / "open_building_map_stats" / pmc.OBM_VERSION
+
+    def open_building_map_stats_path(
+        self,
+        resolution: str,
+        block_key: str,
+        method: str,
+        measure: str,
+    ) -> Path:
+        if method not in pmc.OBM_STATS_METHODS:
+            msg = f"Unknown method {method!r}; expected one of {pmc.OBM_STATS_METHODS}."
+            raise ValueError(msg)
+        return (
+            self.open_building_map_stats
+            / f"{resolution}m"
+            / block_key
+            / method
+            / f"{measure}.tif"
+        )
+
+    def load_open_building_map_stats(
+        self,
+        resolution: str,
+        block_key: str,
+        method: str,
+        measure: str,
+    ) -> rt.RasterArray:
+        """Load one OBM building statistic for a block.
+
+        `method` is "portion" (each pixel gets the piece of every building inside it)
+        or "overlap" (each pixel gets every building it touches, whole). `measure` is
+        a layer name such as "count", "area_mean" or "perimeter_sd".
+        """
+        path = self.open_building_map_stats_path(resolution, block_key, method, measure)
+        return rt.load_raster(path)
+
 
 def bounds_to_bbox(bounds: Bounds | None) -> BBox | None:
     if isinstance(bounds, shapely.Polygon | shapely.MultiPolygon):

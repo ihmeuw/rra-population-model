@@ -202,6 +202,10 @@ DENOMINATORS = [
 # field. It pins *which upload we pulled*, not how current the data is: the
 # footprints themselves carry OSM timestamps of 2024-09-26.
 OBM_VERSION = "2025-04-04"
+# How the OBM building statistics (rra-population-covariates,
+# `open_building_map_stats`) assign buildings to pixels: "portion" gives each pixel
+# the piece of every building inside it, "overlap" every building it touches, whole.
+OBM_STATS_METHODS = ("portion", "overlap")
 # The provider is that date without separators, plus "lr" for the label rules.
 # Hyphens are out because feature names are addressed as `{provider}_{measure}`;
 # extra underscores would make the provider/measure boundary unreadable, and
